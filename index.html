@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GiroSOL · O giro diário da Solana</title>
+<meta name="description" content="O giro diário do mercado da Solana em português e inglês: o que subiu, o que caiu, por quê, e quanto tempo vivem os tokens lançados nas plataformas da Solana. Data by CoinGecko API.">
+<meta property="og:title" content="GiroSOL · O giro diário da Solana">
+<meta property="og:description" content="Quanto tempo vive um token lançado na Solana? Censo diário das plataformas de lançamento, e o que mexeu no mercado hoje. Data by CoinGecko API.">
+<meta property="og:image" content="https://girosol.netlify.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="./" aria-label="GiroSOL"><span class="logo-mark">◎</span> Giro<b>SOL</b></a>
+    <div class="top-tools">
+      <label class="sr" for="day">Dia</label>
+      <select id="day" aria-label="Dia"></select>
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button data-lang="pt" type="button">PT</button><button data-lang="en" type="button">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app">
+  <section class="hero">
+    <p class="kicker" data-i18n="kicker"></p>
+    <h1 data-i18n="title"></h1>
+    <p class="lead" data-i18n="lead"></p>
+    <p class="stamp" id="stamp"></p>
+  </section>
+  <div id="status" class="status" role="status"></div>
+  <div id="content" hidden>
+    <section class="card big" id="survival"></section>
+    <section class="card big" id="lifecycle"></section>
+    <div class="grid2">
+      <section class="card" id="sol"></section>
+      <section class="card" id="programs"></section>
+    </div>
+    <section class="card" id="sectors"></section>
+    <div class="grid2">
+      <section class="card" id="gainers"></section>
+      <section class="card" id="losers"></section>
+    </div>
+    <div class="grid2">
+      <section class="card" id="volume"></section>
+      <section class="card" id="newpools"></section>
+    </div>
+    <section class="card" id="trending"></section>
+    <section class="card share" id="share"></section>
+    <section class="card" id="archive"></section>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p class="attr"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a> · <span data-i18n="solanaRpc"></span></p>
+    <p data-i18n="disclaimer"></p>
+    <p class="by">GiroSOL · by <a href="https://x.com/jackmaster273" target="_blank" rel="noopener">@jackmaster273</a> · <a href="https://github.com/jackmaster99/girosol" target="_blank" rel="noopener">GitHub</a></p>
+    <details class="sources"><summary data-i18n="sources"></summary><ul id="sourcesList"></ul></details>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
