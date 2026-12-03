@@ -35,6 +35,8 @@ export function fmtReason(r, lang) {
   if (typeof r.sol === "number") o.sol = (r.sol > 0 ? "+" : "") + num(r.sol, lang, 1);
   if (typeof r.price === "number") o.priceFmt = usd(r.price, lang);
   if (typeof r.reserve === "number") o.reserveFmt = usd(r.reserve, lang, { compact: true });
+  if (typeof r.buyers === "number") o.buyers = num(r.buyers, lang);
+  if (typeof r.sellers === "number") o.sellers = num(r.sellers, lang);
   if (typeof r.avg === "number") o.avgFmt = usd(r.avg, lang, { compact: true });
   if (typeof r.level === "number") o.levelFmt = usd(r.level, lang);
   if (typeof r.ch === "number") o.chFmt = pct(r.ch, lang);

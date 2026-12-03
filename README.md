@@ -1,57 +1,63 @@
-# GiroSOL ◎ the daily Solana roundup, in Portuguese and English
+# GiroSOL ◎ how long a Solana launchpad token lives, plus the daily market brief
 
 **Live:** https://girosol.netlify.app · **Track:** Long Tail, Analytics, Data & Media with CoinGecko Data · by [@jackmaster273](https://x.com/jackmaster273)
 
-GiroSOL turns each day's Solana market data into a plain-language brief that beginners can read and creators can post. It shows what moved and **why**, in Brazilian Portuguese (default) or English. Its headline is a number nobody else shows: **how many tokens launched on Solana's launchpads 7 days ago still have real liquidity today.**
+Every day thousands of tokens launch on Solana's launchpads. GiroSOL counts **all of them** (a census, not a sample) and answers the question nobody shows with data: **how long does a launchpad token actually live?** Around it sits a plain-language daily brief of the Solana market, in Brazilian Portuguese (default) or English, with a ready-to-post X text and share cards.
 
-On 3 Dec 2026 the answer was **0 of 1,304** tokens: every token the main launchpads created in one full 2-hour window, 7 days earlier (not a sample). Only 30 of them had traded at all in the previous 24 hours.
+**On 3 Dec 2026:**
+- **0 of 2,299** tokens launched on Pump.fun, Raydium LaunchLab, Meteora DBC and Bags in one hour ~7 days earlier still had real liquidity (≥ $10k and trading).
+- **Half of the tokens stop trading before they are 1 day old.** Share still trading: 92% at 6 hours → 27–39% at 1 day → 2.4% at 3 days → 0.5% at ~7 days.
+- Only ~2% of Pump.fun launches ever leave the bonding curve.
+- On the network, 46–82% of the latest transactions that call the Pump.fun program **fail** (bots competing for the same trade), read straight from Solana RPC.
 
-![7-day survival, PT](docs/screenshots/01-survival-pt.png)
+![Survival and lifecycle, PT](docs/screenshots/01-survival-lifecycle-pt.png)
 
 ## What you get
 
 | Panel | What it says |
 |---|---|
-| **7-day survival** (headline) | A **census** (every pool, no sampling) of the tokens created in one 2-hour window that ended 7 days ago on Pump.fun, Raydium LaunchLab, Meteora DBC, Bags and Moonshot: how many still have real liquidity, how many traded in 24h, how many left the launch curve, and who the survivors are. The method, n per launchpad and the exact window are shown on the page. |
-| **SOL now** | Price, 24h/7d change, range, market cap and dominance, plus live network transactions/s and epoch read straight from Solana RPC. A CoinGecko Coin Insight is added only when one is about SOL. |
-| **Top onchain gainers / losers** | Solana pools older than 3 days with ≥ $100k liquidity and volume. Each one gets plain-language *signals* computed from the data (volume pace, volume vs a small pool's liquidity, buyer/seller balance with enough wallets, moving with SOL for SOL-native tokens, stablecoin off-peg, a matching Coin Insight). They are signals, not confirmed causes, and the page says so. Suspected copycats, spoofed names and impossible liquidity figures are filtered out. |
-| **Volume changing pace** | The most traded pools where the last hour runs far above or below the 24h average. |
-| **New pools worth a look** | Pools under 24h old with ≥ $20k liquidity, ranked by volume. |
-| **Trending** | Solana pools trending on GeckoTerminal. |
-| **Sector rotation** | 24h market cap change for Solana sectors (memes, Pump.fun, LetsBonk, Bags, Believe, Moonshot) next to global narratives (AI agents, DePIN, RWA, DeFi…). Categories under $20M market cap are tagged "micro" and kept out of the post and cards. A day-over-day comparison appears once the archive has more than one day. |
-| **Ready to post** | One single X post (no thread) in PT or EN, in a long version and a short one that fits X's 280 characters, plus three downloadable **1200×675 PNG cards** (survival, daily movers, sectors). Card text matches the post language, and every card carries "Data by CoinGecko API" and @jackmaster273. |
-| **Archive** | One saved brief per UTC day, browsable from the date picker. |
+| **~7-day survival** (headline) | Census of every token created in one hour, 165–166 hours ago, on Pump.fun, Raydium LaunchLab, Meteora DBC, Bags and Moonshot: how many still have real liquidity, how many traded in 24h, how many left the launch curve, and who survived. Method, n per launchpad and the exact window are on the page. |
+| **How long a token lives** (new) | The time-to-death curve: nine cohorts (1 hour of launches each, aged 1h, 6h, 1–6 days and ~7 days), each fully counted. Share still trading and share with real liquidity, per age. Plus a launch-day table (same hour of day, 1 to ~7 days ago) and an automatic headline: *improving / worsening / steady*, only when a two-proportion z-test says the change is not noise. A census-by-census series grows every day in the archive. |
+| **Launchpad pulse on the network** (new) | Solana RPC `getSignaturesForAddress` on each launchpad program (Pump.fun, PumpSwap, Raydium LaunchLab, Meteora DBC, Moonshot): transactions per second right now and the share that failed onchain, next to how many tokens the census saw being created per hour. |
+| **SOL now** | Price, 24h/7d change, range, market cap, dominance, network transactions/s and epoch (RPC). A CoinGecko Coin Insight appears only when one is about SOL. |
+| **Sector rotation** | Split in two: **Solana sectors** (Solana memes, Pump.fun, LetsBonk, Bags, Believe, Moonshot ecosystems) and **global narratives** (AI agents, DePIN, RWA, DeFi…, all chains). Categories under $20M are tagged "micro" and kept out of posts and cards. |
+| **Top onchain gainers / losers** | Tokens **listed on CoinGecko** (`checks=on_coingecko`), pools older than 3 days with ≥ $150k liquidity and volume. Each mover gets data-backed signals: 24h volume vs its own 7-day daily average and 7-day high/low breaks (daily OHLCV), buyer vs seller wallets (≥ 60 wallets), last-hour pace, thin liquidity, CoinGecko **news** or **Coin Insights** tagged to the token, moving with SOL (SOL-native only), stablecoin off-peg, and the week's change as context. On 3 Dec, none of the 23 tokens on the page fell back to "no clear cause". |
+| **Volume changing pace · New pools · Trending** | Last hour vs 24h pace on the most traded pools; pools under 24h with ≥ $20k liquidity; GeckoTerminal trending. |
+| **Ready to post** | One single X post (no thread) in PT or EN, long or short (≤ 280 characters), plus four **1200×675 PNG cards**: survival, lifecycle curve, daily movers, sectors. Card text matches the post language; every card carries "Data by CoinGecko API" and @jackmaster273. |
+| **Archive** | One saved brief per UTC day. |
 
-![SOL, sectors and movers](docs/screenshots/02-sol-sectors-movers-pt.png)
-![Ready to post, EN](docs/screenshots/03-share-en.png)
-![Card: survival, PT](docs/screenshots/04-card-survival-pt.png)
+![Launchpad pulse and SOL](docs/screenshots/02-pulse-sol-pt.png)
+![Movers with data-backed signals](docs/screenshots/03-movers-pt.png)
+![Ready to post, EN, with the four cards](docs/screenshots/04-share-en.png)
 
 ## How CoinGecko API is used
 
-CoinGecko API is the whole data layer. All calls run **server-side** in Netlify Functions, so the key never reaches the browser. Results are cached in Netlify Blobs: the market part refreshes at most every 30 minutes (~9 calls), and the survival census runs once a day (~130–170 calls, about 3 seconds). That is a small share of the Analyst plan's 500k monthly calls.
+CoinGecko API is the data layer. All calls run **server-side** (Netlify Functions); the key never reaches the browser. Results live in Netlify Blobs.
 
 | Endpoint | Used for |
 |---|---|
-| `GET /onchain/pools/megafilter` (Analyst) | Gainers/losers (`sort=h24_price_change_percentage_*`, `reserve_in_usd_min`, `h24_volume_usd_min`, `pool_created_hour_min`), volume pace (`sort=h24_volume_usd_desc`), notable new pools (`pool_created_hour_max=24`) and the **survival cohort** (`dexes=<launchpad>` + `pool_created_hour_min/max` for four 2-hour windows ~7 days ago) |
-| `GET /onchain/networks/solana/tokens/multi/{addresses}` | Token-level total liquidity across all pools, 24h volume and `launchpad_details` (graduated / migrated) for each sampled token |
+| `GET /onchain/pools/megafilter` (Analyst) | **Launch census**: `dexes=<launchpad>` + `pool_created_hour_min/max` paged to the last page, for nine 1-hour windows a day. Movers: `sort=h24_price_change_percentage_*` with `reserve_in_usd_min`, `h24_volume_usd_min`, `pool_created_hour_min=72`, `checks=on_coingecko`. Volume pace and new pools. |
+| `GET /onchain/networks/solana/tokens/multi/{addresses}` | Census lookups, 30 tokens per call: total liquidity across all pools, 24h volume and `launchpad_details` (graduated / migrated) |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/day` | Daily candles for the movers: volume vs the previous 7 days, 7-day high/low, week change |
 | `GET /onchain/networks/solana/trending_pools` | Trending panel |
-| `GET /coins/markets?ids=solana` | SOL price, change, range, market cap |
-| `GET /global` | Total market and SOL dominance |
-| `GET /coins/categories` | Sector rotation |
-| `GET /insights` (Analyst) | AI Coin Insights, shown only when `related_coin_ids` matches a token on the page |
+| `GET /news` | News tagged to a token (`related_coin_ids`), shown as a signal with its source |
+| `GET /insights` (Analyst) | AI Coin Insights, shown only when `related_coin_ids` matches a token on screen |
+| `GET /coins/markets?ids=solana` · `GET /global` · `GET /coins/categories` | SOL, dominance, sector rotation |
 
-**Survival method.** For each launchpad DEX we page through megafilter (`pool_created_hour_min=168`, `pool_created_hour_max=170`, sorted by creation time) until the last page: every pool created in the 2-hour window that ended 7 days ago. We then look up each base token with `tokens/multi`. A token counts as **alive** if its liquidity summed across all its pools is ≥ $10,000 **and** its 24h volume is ≥ $1,000. That also counts tokens that graduated and migrated to another DEX. Limits: it is one 2-hour window, so it can differ at another time of day; Bags and Moonshot launch few tokens, so the page flags small n; "alive" thresholds are our definition, shown on the page.
+**Census method.** For each cohort age and launchpad we page through megafilter (sorted by creation time, 20 pages in parallel) until the last page, so every pool created in that hour is counted. Each base token is then looked up with `tokens/multi`. **Alive** = liquidity summed across all the token's pools ≥ $10,000 **and** 24h volume ≥ $1,000 (this follows tokens that graduated and migrated to another DEX). **Still trading** = any volume in the last 24h. The headline uses hour 165, not 168: GeckoTerminal's pool index starts dropping pools close to 7 days old (on 3 Dec: ~2,000 Pump.fun pools per hour up to hour 167, 658 at hour 168, under 100 from 9 days on), and 165 keeps the count whole.
 
-Attribution: "Data by CoinGecko API" appears under every data panel, in the footer and on every share card. The footer also lists every endpoint behind the brief.
+**Call budget.** A full day's census is ~2,100 calls (nine cohorts of ~1,700–2,300 tokens), built by a scheduled function in ~10 steps of ≤ 250 calls, 10 minutes apart, so it never comes near the 500 calls/minute limit or the function time limit. The market part is ~25 calls and refreshes at most hourly. Together that is ~85k calls a month, well under the Analyst plan's 500k.
+
+Attribution: "Data by CoinGecko API" appears under every data panel, in the footer and on every share card; the footer lists every endpoint behind the brief.
 
 ## How Solana is used
 
-- **Solana onchain data is the subject.** Every pool, launchpad and token comes from Solana DEXes (network `solana`): Pump.fun, Raydium LaunchLab, Meteora DBC, Bags, Moonshot, PumpSwap, Raydium, Meteora and more. The survival rate follows SPL tokens from their launch pool to wherever their liquidity lives 7 days later.
-- **Direct Solana RPC reads.** The brief calls Solana mainnet JSON-RPC (`getRecentPerformanceSamples`, `getEpochInfo`) to show live network transactions per second and epoch progress next to SOL's price.
+- **The subject is Solana's launch economy.** Every pool, launchpad and token comes from Solana DEXes. The census follows SPL tokens from their launch pool to wherever their liquidity lives up to 7 days later.
+- **Direct Solana RPC reads.** `getSignaturesForAddress` on each launchpad's onchain program (1,000–3,000 latest transactions) gives live program activity and the failed-transaction share; `getRecentPerformanceSamples` gives slot time and network transactions/s; `getEpochInfo` gives the epoch. Set `SOLANA_RPC_URL` to use your own RPC.
 
 ## Run it yourself
 
-Requirements: Node 20+ and a CoinGecko API key with Analyst access (megafilter, top movers and insights are Analyst+).
+Requirements: Node 20+ and a CoinGecko API key with Analyst access (megafilter and insights are Analyst+).
 
 ```bash
 git clone https://github.com/jackmaster99/girosol && cd girosol
@@ -59,38 +65,44 @@ npm install
 cp .env.example .env          # paste your COINGECKO_API_KEY into .env
 
 # Option A: no Netlify account needed
-npm run brief                 # builds today's brief into snapshots/<date>.json (~170 API calls)
+npm run lifecycle             # today's launch census -> snapshots/life-<date>.json (~5 min, ~2,100 calls, paced)
+npm run brief                 # market brief + census -> snapshots/<date>.json (~25 calls)
 npm run preview               # http://localhost:8888, serves the UI + snapshot
-npm test                      # unit tests for the reasons, filters, post builder and cache merge
+npm test                      # 14 unit tests: census math, trend test, signals, filters, posts, cache merge
 
 # Option B: full stack with Netlify Functions + Blobs
-npx netlify-cli dev           # http://localhost:8888, /api/brief computes and caches live
+npx netlify-cli dev
+npx netlify-cli functions:invoke lifecycle-worker   # one census step (repeat until "done")
+npx netlify-cli functions:invoke daily-snapshot     # the 08:00 Brasília snapshot
 ```
 
-Deploy: `npx netlify-cli deploy --prod`, then set `COINGECKO_API_KEY` as a secret environment variable for the Functions scope in Netlify. A scheduled function (`daily-snapshot`, 11:00 UTC = 08:00 in Brasília) builds the morning brief and saves the day to the archive even if nobody visits.
+Deploy: `npx netlify-cli deploy --prod`, then set `COINGECKO_API_KEY` as a secret environment variable for Functions. Two scheduled functions run in production: `lifecycle-worker` (every 10 minutes from 00:00 to 02:59 UTC only, 18 runs a day; builds the day's census in ~10 steps and is a single Blobs read once the day is done) and `daily-snapshot` (11:00 UTC = 08:00 in Brasília; saves the day's brief to the archive even if nobody visits).
 
 ### Project layout
 
 ```
-netlify/lib/brief.mjs        data pipeline: market brief, reasons, survival study
+netlify/lib/lifecycle.mjs    launch census: resumable steps, survival, time-to-death curve, trend test
+netlify/lib/brief.mjs        market brief: movers, OHLCV/news signals, filters, sectors
 netlify/lib/cg.mjs           server-side CoinGecko client (key from env, retries, call log)
-netlify/lib/solana.mjs       Solana JSON-RPC network pulse
-netlify/lib/store.mjs        Netlify Blobs cache + daily archive
-netlify/functions/           /api/brief, /api/archive, scheduled daily-snapshot
-public/                      static UI (no framework): i18n, X post builder, canvas cards
-scripts/                     local brief builder + zero-dependency preview server
+netlify/lib/solana.mjs       Solana JSON-RPC: network pulse + launchpad program activity
+netlify/lib/store.mjs        Netlify Blobs: daily archive, census state, history, worker
+netlify/functions/           /api/brief, /api/archive, scheduled lifecycle-worker and daily-snapshot
+public/                      static UI (no framework): i18n, charts, X post builder, canvas cards
+scripts/                     local census + brief builders, zero-dependency preview server
+tests/                       node:test unit tests
 ```
 
 ## Built during the hackathon
 
-GiroSOL was built from scratch for the Long Tail hackathon, starting 3 Dec 2026, and audited and hardened the same day (census survival, reason filters, failure handling, tests). It is a separate project from the author's Consumer Apps entry and shares no code with it.
+GiroSOL was built from scratch for the Long Tail hackathon, starting 3 Dec 2026. It is a separate project from the author's Consumer Apps entry and shares no code with it.
 
 ## Known limits
 
-- The survival number is for one 2-hour launch window per day, not the whole day.
-- "Why it moved" lists are data signals, not proven causes; many long-tail movers honestly show "no clear cause".
-- CoinGecko Coin Insights only appear when one mentions the token on screen (rare for long-tail tokens) and are in English.
-- Transactions/s is the 10-minute average of all transactions reported by the RPC node.
+- Each cohort is one hour of launches; the share still trading at 1 day moved between 27% and 39% in two censuses an hour apart on 3 Dec, so read single points as ± several points. The ~7-day headline (0 alive) has been the same in every census so far.
+- The day-over-day trend needs at least two daily censuses; the series started on 3 Dec 2026. Earlier days cannot be rebuilt honestly because the API has no history of a token's liquidity.
+- Launch-day graduation is compared on Pump.fun only (each launchpad has its own graduation rule; Meteora DBC reports most pools as completed).
+- Program activity is a snapshot of the latest 1,000–3,000 transactions, so tx/s and failure share move a lot from minute to minute.
+- Signals in "why it moved" are evidence from the data, not proven causes. News and insights are in English.
 - The day boundary is UTC.
 
 ---

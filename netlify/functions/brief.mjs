@@ -15,7 +15,7 @@ export default async (req) => {
     }
     const { brief, cache, timing } = await getOrRefreshToday();
     return new Response(JSON.stringify(brief), {
-      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60, s-maxage=300", "x-girosol-cache": cache, ...(timing ? { "server-timing": Object.entries(timing).map(([k, v]) => `${k};dur=${v}`).join(", ") } : {}) },
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300, s-maxage=1800", "x-girosol-cache": cache, ...(timing ? { "server-timing": Object.entries(timing).map(([k, v]) => `${k};dur=${v}`).join(", ") } : {}) },
     });
   } catch (e) {
     return json({ error: "brief unavailable", detail: String(e.message || e).slice(0, 200) }, 503, 30);

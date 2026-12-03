@@ -148,7 +148,7 @@ export function reasons(p, ctx) {
   if (p.ageHours !== null && p.ageHours < 72) out.push({ code: "new", hours: p.ageHours });
   // "Moved with SOL" only for SOL-native tokens, never for BTC/ETH-linked or bridged assets.
   const s = ctx.sol24;
-  if (!BRIDGED.has(String(p.symbol).toUpperCase()) && s !== null && Math.abs(s) >= 4 && p.ch.h24 !== null && Math.sign(s) === Math.sign(p.ch.h24) && Math.abs(p.ch.h24) <= Math.abs(s) * 3)
+  if (!BRIDGED.has(String(p.symbol).toUpperCase()) && !/xstock|tokenized/i.test(String(p.tokenName || "")) && s !== null && Math.abs(s) >= 4 && p.ch.h24 !== null && Math.sign(s) === Math.sign(p.ch.h24) && Math.abs(p.ch.h24) <= Math.abs(s) * 3)
     out.push({ code: "solBeta", sol: +s.toFixed(1) });
   // Week context goes last: it frames the move but is not a cause.
   if (o?.weekCh != null && Math.abs(o.weekCh) >= 15 && o.days >= 6) out.push({ code: "week", ch: o.weekCh });
@@ -211,8 +211,12 @@ export async function buildMarket(env = process.env) {
       return hit || null;
     },
     newsFor(id) {
-      const hit = id ? newsList.find((i) => relatedMatch(i.related_coin_ids, id)) : null;
-      return hit ? { title: clean(hit.title?.slice(0, 160)) || hit.title, source: hit.news_site || hit.source_name || hit.author || null, url: hit.url || null } : null;
+      // Prefer stories where this coin is the main subject (listed first), then the most recent.
+      const hits = id ? newsList.filter((i) => relatedMatch(i.related_coin_ids, id)) : [];
+      const rank = (i) => (i.related_coin_ids || []).findIndex((r) => relatedMatch([r], id));
+      const hit = hits.sort((a, z) => rank(a) - rank(z))[0] || null;
+      const title = String(hit?.title || "").replace(CTRL, "").trim().slice(0, 160);
+      return hit && title && !SLUR.test(title) ? { title, source: hit.news_site || hit.source_name || hit.author || null, url: hit.url || null } : null;
     },
     ohlcvFor: (pool) => ohlcv.get(pool) || null,
   };

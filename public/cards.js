@@ -76,8 +76,9 @@ export function drawSurvival(cv, b, lang) {
     bar(ctx, x0, y + 14, bw, 10, d.n ? d.traded / d.n : 0, C.silver);
     bar(ctx, x0, y + 30, bw, 10, (d.graduatedPct || 0) / 100, C.gold);
     ctx.fillStyle = C.muted; ctx.font = F(500, 16);
-    ctx.fillText(`${Math.round(d.n ? (d.traded / d.n) * 100 : 0)}%`, x0 + bw + 12, y + 24);
-    ctx.fillText(`${Math.round(d.graduatedPct || 0)}%`, x0 + bw + 12, y + 41);
+    const tp = d.n ? (d.traded / d.n) * 100 : 0, gp = d.graduatedPct || 0;
+    ctx.fillText(`${num(tp, lang, tp < 10 ? 1 : 0)}%`, x0 + bw + 12, y + 24);
+    ctx.fillText(`${num(gp, lang, gp < 10 ? 1 : 0)}%`, x0 + bw + 12, y + 41);
     y += 76;
   }
   ctx.fillStyle = C.muted; ctx.font = F(500, 17);
@@ -138,12 +139,12 @@ export function drawLifecycle(cv, b, lang) {
   ctx.fillStyle = "#f1f1f6"; ctx.font = F(700, 34);
   let y = wrap(ctx, lf.half || t.lifeTitle, 56, 180, W - 112, 42);
   // chart
-  const pts = lc.curve, x0 = 96, x1 = W - 70, y0 = y + 6, y1 = H - 150;
+  const pts = lc.curve, ax = 96, x0 = 136, x1 = W - 80, y0 = y + 14, y1 = H - 178;
   const X = (i) => x0 + (i * (x1 - x0)) / Math.max(1, pts.length - 1);
   const Y = (v) => y0 + (1 - (v || 0) / 100) * (y1 - y0);
   ctx.strokeStyle = C.line; ctx.lineWidth = 1;
   ctx.font = F(500, 15); ctx.fillStyle = C.muted; ctx.textAlign = "right";
-  for (const v of [0, 50, 100]) { ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke(); ctx.fillText(v + "%", x0 - 10, Y(v) + 5); }
+  for (const v of [0, 50, 100]) { ctx.beginPath(); ctx.moveTo(ax, Y(v)); ctx.lineTo(x1 + 30, Y(v)); ctx.stroke(); ctx.fillText(v + "%", ax - 10, Y(v) + 5); }
   ctx.textAlign = "center";
   const plot = (k, color) => {
     ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath();

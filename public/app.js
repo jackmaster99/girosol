@@ -48,7 +48,7 @@ function renderSurvival() {
     <div class="bar-row"><span>${esc(d.name)} <span class="meta">n=${num(d.n, lang)}${d.smallSample ? ` · ${t.small}` : ""}</span></span>
       <div><div class="bar silver" title="${t.traded}"><i style="width:${d.n ? (d.traded / d.n) * 100 : 0}%"></i></div>
       <div class="bar" style="margin-top:5px" title="${t.graduated}"><i style="width:${d.graduatedPct || 0}%"></i></div></div>
-      <span class="meta">${Math.round(d.n ? (d.traded / d.n) * 100 : 0)}% · ${Math.round(d.graduatedPct || 0)}%<br><b class="${d.alive ? "up" : "down"}">${d.alive}/${num(d.n, lang)} ${lang === "pt" ? "vivos" : "alive"}</b></span></div>`).join("");
+      <span class="meta">${pp(d.n ? (d.traded / d.n) * 100 : 0, lang, d.n && (d.traded / d.n) < 0.1 ? 1 : 0)} · ${pp(d.graduatedPct || 0, lang, (d.graduatedPct || 0) < 10 ? 1 : 0)}<br><b class="${d.alive ? "up" : "down"}">${d.alive}/${num(d.n, lang)} ${lang === "pt" ? "vivos" : "alive"}</b></span></div>`).join("");
   const best = s.dexes.map((d) => d.best).filter(Boolean).sort((a, z) => z.reserve - a.reserve)[0];
   const tokUrl = (a) => `https://www.geckoterminal.com/solana/tokens/${encodeURIComponent(a)}`;
   const survivors = (s.survivors || []).length
@@ -119,8 +119,9 @@ function renderLifecycle() {
     `<tr><td>${dateLabel(r.date, lang)}</td><td>${pp(r.traded1, lang)}</td><td>${pp(r.traded3, lang)}</td><td>${r.alive7 ?? "—"}/${num(r.n7, lang)}</td></tr>`).join("")}</tbody></table>` : "";
   el.innerHTML = `<p class="kicker">${lang === "pt" ? "Censo diário das plataformas de lançamento" : "Daily launchpad census"}</p>
     <h2>${t.lifeTitle}</h2><p class="sub">${t.lifeSub}</p>
-    ${L.headline ? `<p class="headline ${dirCls}">${esc(L.headline)}</p>` : ""}
-    <p>${[L.half, L.curve].filter(Boolean).map(esc).join(" ")}</p>
+    ${L.half ? `<p class="headline">${esc(L.half)}</p>` : ""}
+    ${L.curve ? `<p>${esc(L.curve)}</p>` : ""}
+    ${L.headline ? `<p class="trend ${dirCls}">${L.dir === "down" ? "▼" : L.dir === "up" ? "▲" : "■"} ${esc(L.headline)}</p>` : ""}
     <div class="legend"><span class="s">${t.lifeTraded}</span><span>${t.lifeAlive}</span></div>
     ${curveSVG(lc, lang)}
     ${L.launches ? `<p class="meta">${esc(L.launches)}</p>` : ""}

@@ -48,7 +48,7 @@ export const PROGRAMS = [
 
 /**
  * Live activity on each launchpad's onchain program, read straight from Solana:
- * the latest 1,000 transactions that touched the program (getSignaturesForAddress),
+ * the latest 1,000 to 3,000 transactions that touched the program (getSignaturesForAddress),
  * how fast they arrived (slot span x average slot time) and the share that failed onchain.
  */
 export async function programActivity(env = process.env) {
@@ -67,26 +67,34 @@ export async function programActivity(env = process.env) {
   let slots = 0, secs = 0;
   for (const s of samples || []) { slots += s.numSlots || 0; secs += s.samplePeriodSecs || 0; }
   const slotSec = slots ? secs / slots : 0.4;
-  const out = [];
-  for (const p of PROGRAMS) {
+  const deadline = Date.now() + 6000; // keeps the whole read inside the page's function time budget
+  const retry = async (fn) => { try { return await fn(); } catch (e) { await new Promise((r) => setTimeout(r, 400)); return fn(); } };
+  const out = await Promise.all(PROGRAMS.map(async (p) => {
     try {
-      const sigs = await rpc("getSignaturesForAddress", [p.program, { limit: 1000 }]);
-      if (!sigs?.length) { out.push({ id: p.id, name: p.name, program: p.program, sampled: 0 }); continue; }
-      const sl = sigs.map((s) => s.slot);
+      let sigs = await retry(() => rpc("getSignaturesForAddress", [p.program, { limit: 1000 }]));
+      // Busy programs fill 1,000 signatures in a few slots: read up to 2 more pages for a steadier rate.
+      for (let i = 0; i < 2 && Date.now() < deadline && sigs?.length >= 1000 * (i + 1) && sigs[0].slot - sigs[sigs.length - 1].slot < 60; i++) {
+        const more = await rpc("getSignaturesForAddress", [p.program, { limit: 1000, before: sigs[sigs.length - 1].signature }]).catch(() => null);
+        if (!more?.length) break;
+        sigs = sigs.concat(more);
+      }
+      if (!sigs?.length) return { id: p.id, name: p.name, program: p.program, sampled: 0 };
+      const sl = sigs.map((x) => x.slot);
       const span = Math.max(...sl) - Math.min(...sl) + 1;
-      const failed = sigs.filter((s) => s.err).length;
-      const lastTs = Math.max(...sigs.map((s) => s.blockTime || 0));
-      out.push({
+      const failed = sigs.filter((x) => x.err).length;
+      const lastTs = Math.max(...sigs.map((x) => x.blockTime || 0));
+      const rate = sigs.length / (span * slotSec);
+      return {
         id: p.id, name: p.name, program: p.program, sampled: sigs.length,
-        txPerSec: +(sigs.length / (span * slotSec)).toFixed(sigs.length / (span * slotSec) < 1 ? 3 : 0),
+        txPerSec: +rate.toFixed(rate < 1 ? 3 : 0),
         failedPct: Math.round((failed / sigs.length) * 100),
         spanSeconds: Math.round(span * slotSec),
         lastTxAt: lastTs ? new Date(lastTs * 1000).toISOString() : null,
-      });
+      };
     } catch (e) {
-      out.push({ id: p.id, name: p.name, program: p.program, error: String(e.message || e).slice(0, 120) });
+      return { id: p.id, name: p.name, program: p.program, error: String(e.message || e).slice(0, 120) };
     }
-  }
+  }));
   if (!out.some((x) => x.sampled)) throw new Error("program activity unavailable");
   return { programs: out, slotSeconds: +slotSec.toFixed(3), measuredAt: new Date().toISOString(), source: "Solana JSON-RPC: getSignaturesForAddress, getRecentPerformanceSamples" };
 }

@@ -56,3 +56,4 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:8px 0 10px}.lead{color:
 .tbl th{color:var(--muted,#8d8fa0);font-weight:600;text-align:right;padding:5px 6px;border-bottom:1px solid #2a2a36}
 .tbl td{text-align:right;padding:5px 6px;border-bottom:1px solid #1d1d27}
 .tbl th:first-child,.tbl td:first-child{text-align:left}
+.trend{font-weight:600;margin:6px 0}.trend.down{color:#ff9b9b}.trend.up{color:#7fe0aa}

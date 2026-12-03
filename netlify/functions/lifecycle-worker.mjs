@@ -1,6 +1,7 @@
 // Scheduled function: builds the day's launchpad lifecycle census in short steps
 // (each step stays far below the function time limit and the API rate limit).
-// Runs every 3 minutes; once the day's census is complete each run is a single Blobs read.
+// Runs every 10 minutes from 00:00 to 02:59 UTC only (18 runs a day, ~10 needed), to keep invocations lean;
+// once the day's census is complete each run is a single Blobs read.
 import { runLifecycleWorker } from "../lib/store.mjs";
 
 export default async () => {
@@ -8,4 +9,4 @@ export default async () => {
   console.log("GiroSOL lifecycle:", JSON.stringify(r));
 };
 
-export const config = { schedule: "*/3 * * * *" };
+export const config = { schedule: "*/10 0-2 * * *" };

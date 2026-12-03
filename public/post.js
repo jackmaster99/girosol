@@ -22,7 +22,6 @@ export function postText(b, lang) {
   lines.push(L ? `☀️ Giro da Solana · ${d}/${m}` : `☀️ Solana daily roundup · ${m}/${d}`);
   lines.push("");
   if (b.sol) lines.push(`SOL: ${usd(b.sol.price, lang)} (${pct(b.sol.ch24, lang)} ${L ? "em 24h" : "in 24h"})`);
-  if (b.solana?.tps) lines.push(L ? `Rede: ~${b.solana.tps.toLocaleString("pt-BR")} transações por segundo` : `Network: ~${b.solana.tps.toLocaleString("en-US")} transactions per second`);
   const s = b.survival;
   if (s?.n) {
     const tp = (s.traded / s.n) * 100;
@@ -37,10 +36,11 @@ export function postText(b, lang) {
   if (lf) {
     const parts = [lf.half, lf.curve].filter(Boolean).join(" ");
     if (parts) lines.push(`⏳ ${parts}`);
-    if (lf.headline) lines.push(`${lf.dir === "down" ? "📉" : lf.dir === "up" ? "📈" : "➖"} ${lf.headline}`);
+    // A steady trend is not news: only say it when the census shows a real change.
+    if (lf.headline && lf.dir && lf.dir !== "flat") lines.push(`${lf.dir === "down" ? "📉" : "📈"} ${lf.headline}`);
   }
   const pf = b.programs?.programs?.find((p) => p.id === "pump-fun" && p.sampled);
-  if (pf) lines.push(L ? `⚙️ Na rede, agora: ${pf.failedPct}% das transações que chamam o programa da Pump.fun falham.` : `⚙️ On the network right now: ${pf.failedPct}% of transactions calling the Pump.fun program fail.`);
+  if (pf) lines.push(L ? `⚙️ Na rede: das últimas ${num(pf.sampled, lang)} transações que chamaram o programa da Pump.fun, ${pf.failedPct}% falharam.` : `⚙️ On the network: of the latest ${num(pf.sampled, lang)} transactions that called the Pump.fun program, ${pf.failedPct}% failed.`);
   const g = b.movers?.gainers?.[0], l = b.movers?.losers?.[0], h = b.volume?.heating?.[0];
   if (g || l || h) lines.push("");
   if (g) lines.push(`🚀 ${L ? "Maior alta" : "Top gainer"}: $${g.symbol} ${pct(g.ch.h24, lang)}. ${firstReason(g, lang)}`.trim());

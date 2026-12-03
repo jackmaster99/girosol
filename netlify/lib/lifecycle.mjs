@@ -169,7 +169,17 @@ export function survivalFrom(life) {
   };
 }
 
-const pick = (d) => (d ? { n: d.n, tradedPct: d.tradedPct, graduatedPct: d.graduatedPct, alive: d.alive } : null);
+const pick = (d) => (d ? { n: d.n, traded: d.traded, graduated: d.graduated, tradedPct: d.tradedPct, graduatedPct: d.graduatedPct, alive: d.alive } : null);
+
+/** Direction of a change between two shares, only when a two-proportion z-test says it is not noise (|z| >= 2). */
+export function shareDir(x1, n1, x2, n2) {
+  if (!n1 || !n2) return "flat";
+  const p = (x1 + x2) / (n1 + n2);
+  const se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
+  if (!se) return "flat";
+  const z = (x1 / n1 - x2 / n2) / se;
+  return Math.abs(z) < 2 ? "flat" : z > 0 ? "up" : "down";
+}
 const point = (c) => ({ age: c.age, n: c.n, tradedPct: c.tradedPct, alivePct: c.alivePct, graduatedPct: c.graduatedPct, alive: c.alive, from: c.from, to: c.to,
   pump: pick(c.dexes?.find((d) => d.id === "pump-fun")) });
 
@@ -185,17 +195,21 @@ export function summarizeLifecycle(life, history = []) {
   const at = (age) => curve.find((p) => p.age === age) || null;
   const days = curve.filter((p) => p.age >= 24).map((p) => ({ ...p, daysAgo: Math.round(p.age / 24) }));
   // Launch days at whole-day offsets were launched at the same hour of day, so launch counts and
-  // graduation rates compare like for like. Compared on Pump.fun alone: it is ~95% of launches,
-  // and mixing launchpads with very different graduation rules (Meteora DBC reports most pools as
-  // completed) would turn mix shifts into fake trends.
-  const first = at(24)?.pump, last = at(SURVIVAL_AGE)?.pump;
+  // graduation rates compare like for like. Recent launch days (2-4 days ago; day 1 is left out because a few tokens still graduate after it) are pooled against
+  // older ones (5 to ~7 days ago) so one odd hour does not make a trend. Compared on Pump.fun alone:
+  // it is ~95% of launches, and launchpads have very different graduation rules (Meteora DBC reports
+  // most pools as completed), so mixing them would turn mix shifts into fake trends.
+  const poolPump = (ages) => ages.map((a) => at(a)?.pump).filter((x) => x?.n).reduce((acc, x) => ({ n: acc.n + x.n, g: acc.g + (x.graduated ?? Math.round((x.graduatedPct / 100) * x.n)), k: acc.k + 1 }), { n: 0, g: 0, k: 0 });
+  const recent = poolPump([48, 72, 96]), older = poolPump([120, 144, SURVIVAL_AGE]);
   let launchTrend = null;
-  if (first?.n && last?.n) {
-    const gd = +(first.graduatedPct - last.graduatedPct).toFixed(2);
+  if (recent.k === 3 && older.k === 3) {
+    const gNow = +((recent.g / recent.n) * 100).toFixed(1), gOld = +((older.g / older.n) * 100).toFixed(1);
+    const perHourNow = Math.round(recent.n / 3), perHourOld = Math.round(older.n / 3);
     launchTrend = {
-      launchpad: "Pump.fun", gradNow: first.graduatedPct, gradWeekAgo: last.graduatedPct, gradDiff: gd,
-      gradDir: Math.abs(gd) < 0.3 ? "flat" : gd > 0 ? "up" : "down",
-      launchesNow: first.n, launchesWeekAgo: last.n, launchesDiffPct: Math.round(((first.n - last.n) / last.n) * 100),
+      launchpad: "Pump.fun", gradNow: gNow, gradWeekAgo: gOld, gradDiff: +(gNow - gOld).toFixed(1),
+      gradDir: shareDir(recent.g, recent.n, older.g, older.n),
+      launchesNow: perHourNow, launchesWeekAgo: perHourOld, launchesDiffPct: Math.round(((perHourNow - perHourOld) / perHourOld) * 100),
+      recentAges: [48, 72, 96], olderAges: [120, 144, SURVIVAL_AGE],
     };
   }
   // Day-over-day: today's census vs earlier days' (stored daily).
@@ -203,14 +217,15 @@ export function summarizeLifecycle(life, history = []) {
     .map((h) => {
       const f = (age) => h.curve.find((p) => p.age === age);
       const c7 = f(SURVIVAL_AGE), c3 = f(72), c1 = f(24);
-      return { date: h.date, n7: c7?.n ?? null, alive7: c7?.alive ?? null, traded7: c7?.tradedPct ?? null, traded3: c3?.tradedPct ?? null, traded1: c1?.tradedPct ?? null, grad1: c1?.pump?.graduatedPct ?? null };
+      return { date: h.date, n7: c7?.n ?? null, alive7: c7?.alive ?? null, traded7: c7?.tradedPct ?? null, n3: c3?.n ?? null, traded3: c3?.tradedPct ?? null, traded1: c1?.tradedPct ?? null, grad1: c1?.pump?.graduatedPct ?? null };
     })
     .sort((a, z) => a.date.localeCompare(z.date)).slice(-14);
   let dayTrend = null;
   const today = series[series.length - 1], prev = series[series.length - 2];
   if (today && prev && today.traded3 != null && prev.traded3 != null) {
     const d = +(today.traded3 - prev.traded3).toFixed(1);
-    dayTrend = { metric: "traded3", today: today.traded3, prev: prev.traded3, prevDate: prev.date, diff: d, dir: Math.abs(d) < 1 ? "flat" : d > 0 ? "up" : "down", alive7: today.alive7, prevAlive7: prev.alive7 };
+    const cnt = (r) => Math.round((r.traded3 / 100) * (r.n3 || 0));
+    dayTrend = { metric: "traded3", today: today.traded3, prev: prev.traded3, prevDate: prev.date, diff: d, dir: shareDir(cnt(today), today.n3, cnt(prev), prev.n3), alive7: today.alive7, prevAlive7: prev.alive7 };
   }
   // Half-life: the first age at which fewer than half of the cohort still trades.
   const half = curve.find((p) => p.tradedPct !== null && p.tradedPct < 50);

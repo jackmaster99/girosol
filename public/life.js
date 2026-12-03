@@ -33,8 +33,8 @@ export function lifeLines(lc, lang) {
 export function curveSVG(lc, lang) {
   const t = T[lang];
   const pts = lc.curve;
-  const W = 720, H = 260, L = 44, R = 16, TOP = 18, B = 40;
-  const x = (i) => L + (i * (W - L - R)) / Math.max(1, pts.length - 1);
+  const W = 720, H = 280, L = 48, R = 20, TOP = 34, B = 40;
+  const x = (i) => L + 34 + (i * (W - L - R - 54)) / Math.max(1, pts.length - 1);
   const y = (v) => TOP + (1 - (v || 0) / 100) * (H - TOP - B);
   const line = (k, color, dash = "") => `<polyline fill="none" stroke="${color}" stroke-width="3" ${dash ? `stroke-dasharray="${dash}"` : ""} points="${pts.map((p, i) => `${x(i)},${y(p[k])}`).join(" ")}"/>` +
     pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[k])}" r="4" fill="${color}"/>`).join("");
