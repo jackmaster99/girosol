@@ -45,3 +45,14 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:8px 0 10px}.lead{color:
 .method{margin-top:10px;font-size:14px;color:#cfd0da}.method p{margin:6px 0}
 .logo{white-space:nowrap}
 @media(max-width:480px){.logo{font-size:19px}select{max-width:150px;font-size:14px;padding:6px}.lang button{padding:6px 9px}.top-tools{gap:6px}}
+
+/* lifecycle, programs, split sectors */
+.headline{font-size:20px;font-weight:700;color:var(--gold2);margin:10px 0 6px;line-height:1.35}
+.headline.down{color:#ff9b9b}.headline.up{color:#7fe0aa}
+.chart{width:100%;height:auto;margin:6px 0 4px;display:block}
+.h3{margin:16px 0 8px;font-size:15px;color:var(--silver)}.h3.gold{color:var(--gold2)}
+.grid2.inner{gap:22px;margin:0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{color:var(--muted,#8d8fa0);font-weight:600;text-align:right;padding:5px 6px;border-bottom:1px solid #2a2a36}
+.tbl td{text-align:right;padding:5px 6px;border-bottom:1px solid #1d1d27}
+.tbl th:first-child,.tbl td:first-child{text-align:left}

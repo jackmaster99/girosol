@@ -1,6 +1,7 @@
 // Builds the single X post (no thread) in PT or EN from the brief.
 import { T } from "./i18n.js";
 import { usd, pct, num, fmtReason, SECTOR_MIN_MCAP } from "./format.js";
+import { lifeLines } from "./life.js";
 
 export function sectorExtremes(b) {
   const s = (b.sectors || []).filter((x) => typeof x.ch24 === "number" && x.mcap >= SECTOR_MIN_MCAP);
@@ -24,14 +25,22 @@ export function postText(b, lang) {
   if (b.solana?.tps) lines.push(L ? `Rede: ~${b.solana.tps.toLocaleString("pt-BR")} transações por segundo` : `Network: ~${b.solana.tps.toLocaleString("en-US")} transactions per second`);
   const s = b.survival;
   if (s?.n) {
-    const traded = s.dexes.reduce((a, x) => a + (x.traded || 0), 0);
-    const tp = Math.round((traded / s.n) * 100);
+    const tp = (s.traded / s.n) * 100;
+    const TP = num(tp, lang, tp < 10 ? 1 : 0);
     lines.push("");
     const N = num(s.n, lang);
     lines.push(L
-      ? `🪦 Sobrevivência de 7 dias: ${s.alive === 0 ? `nenhum dos ${N}` : `só ${s.alive} dos ${N}`} tokens lançados na Solana numa janela de 2 horas, há uma semana, ${s.alive > 1 ? "têm" : "tem"} liquidez real hoje (≥ US$ 10 mil). Só ${tp}% negociaram nas últimas 24h.`
-      : `🪦 7-day survival: ${s.alive === 0 ? `none of the ${N}` : `only ${s.alive} of the ${N}`} tokens launched on Solana in one 2-hour window a week ago ${s.alive > 1 ? "have" : "has"} real liquidity today (≥ $10k). Just ${tp}% traded in the last 24h.`);
+      ? `🪦 Sobrevivência de ~7 dias: ${s.alive === 0 ? `nenhum dos ${N}` : `só ${s.alive} dos ${N}`} tokens lançados na Solana numa mesma hora, há quase uma semana, ${s.alive > 1 ? "têm" : "tem"} liquidez real hoje (≥ US$ 10 mil). Só ${TP}% negociaram nas últimas 24h.`
+      : `🪦 ~7-day survival: ${s.alive === 0 ? `none of the ${N}` : `only ${s.alive} of the ${N}`} tokens launched on Solana in a single hour almost a week ago ${s.alive > 1 ? "have" : "has"} real liquidity today (≥ $10k). Just ${TP}% traded in the last 24h.`);
   }
+  const lf = lifeLines(b.lifecycle, lang);
+  if (lf) {
+    const parts = [lf.half, lf.curve].filter(Boolean).join(" ");
+    if (parts) lines.push(`⏳ ${parts}`);
+    if (lf.headline) lines.push(`${lf.dir === "down" ? "📉" : lf.dir === "up" ? "📈" : "➖"} ${lf.headline}`);
+  }
+  const pf = b.programs?.programs?.find((p) => p.id === "pump-fun" && p.sampled);
+  if (pf) lines.push(L ? `⚙️ Na rede, agora: ${pf.failedPct}% das transações que chamam o programa da Pump.fun falham.` : `⚙️ On the network right now: ${pf.failedPct}% of transactions calling the Pump.fun program fail.`);
   const g = b.movers?.gainers?.[0], l = b.movers?.losers?.[0], h = b.volume?.heating?.[0];
   if (g || l || h) lines.push("");
   if (g) lines.push(`🚀 ${L ? "Maior alta" : "Top gainer"}: $${g.symbol} ${pct(g.ch.h24, lang)}. ${firstReason(g, lang)}`.trim());
@@ -54,11 +63,15 @@ export function shortPostText(b, lang) {
   if (s?.n) {
     const N = num(s.n, lang);
     lines.push(L
-      ? `🪦 Dos ${N} tokens lançados na Solana numa janela de 2h há 7 dias, ${s.alive === 0 ? "nenhum" : "só " + s.alive} ${s.alive > 1 ? "têm" : "tem"} liquidez real hoje.`
-      : `🪦 Of ${N} tokens launched on Solana in one 2h window 7 days ago, ${s.alive === 0 ? "none" : "only " + s.alive} ${s.alive > 1 ? "have" : "has"} real liquidity today.`);
+      ? `🪦 Dos ${N} tokens lançados na Solana numa mesma hora há ~7 dias, ${s.alive === 0 ? "nenhum" : "só " + s.alive} ${s.alive > 1 ? "têm" : "tem"} liquidez real hoje.`
+      : `🪦 Of ${N} tokens launched on Solana in a single hour ~7 days ago, ${s.alive === 0 ? "none" : "only " + s.alive} ${s.alive > 1 ? "have" : "has"} real liquidity today.`);
   }
+  const lf = lifeLines(b.lifecycle, lang);
+  if (lf?.half) lines.push(`⏳ ${lf.half}`);
   if (b.sol) lines.push(`SOL ${usd(b.sol.price, lang)} (${pct(b.sol.ch24, lang)})`);
   lines.push(L ? "Giro diário grátis: girosol.netlify.app" : "Free daily brief: girosol.netlify.app");
   lines.push("Data by CoinGecko API · @jackmaster273");
-  return lines.join("\n");
+  let text = lines.join("\n");
+  if ([...text].length > 280 && lf?.half) text = lines.filter((l) => !l.startsWith("⏳")).join("\n");
+  return text;
 }

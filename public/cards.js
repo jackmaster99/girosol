@@ -3,6 +3,7 @@
 import { T } from "./i18n.js";
 import { usd, pct, num, dateLabel, SECTOR_MIN_MCAP } from "./format.js";
 import { sectorExtremes } from "./post.js";
+import { lifeLines } from "./life.js";
 
 const W = 1200, H = 675;
 const C = { bg: "#0a0a0e", gold: "#d4af37", gold2: "#f0d77b", silver: "#c9ccd6", muted: "#8d8fa0", line: "#2a2a36", up: "#4fd18b", down: "#ff6b6b", track: "#1d1d27" };
@@ -62,7 +63,7 @@ export function drawSurvival(cv, b, lang) {
   const aw = ctx.measureText(String(s.alive)).width;
   ctx.fillStyle = C.silver; ctx.font = F(600, 44); ctx.fillText(lang === "pt" ? `de ${num(s.n, lang)}` : `of ${num(s.n, lang)}`, 56 + aw + 18, 268);
   ctx.fillStyle = "#e9e9f0"; ctx.font = F(500, 26);
-  wrap(ctx, lang === "pt" ? "tokens lançados numa janela de 2h, 7 dias atrás, ainda têm liquidez real (≥ US$ 10 mil e negociação em 24h)" : "tokens launched in one 2h window 7 days ago still have real liquidity (≥ $10k and trading in 24h)", 56, 318, 520, 36);
+  wrap(ctx, lang === "pt" ? "tokens lançados numa mesma hora, há ~7 dias, ainda têm liquidez real (≥ US$ 10 mil e negociação em 24h)" : "tokens launched in a single hour ~7 days ago still have real liquidity (≥ $10k and trading in 24h)", 56, 318, 520, 36);
   // per-launchpad bars on the right
   const x0 = 640, bw = 360; let y = 190;
   ctx.font = F(500, 18); ctx.fillStyle = C.muted;
@@ -80,7 +81,7 @@ export function drawSurvival(cv, b, lang) {
     y += 76;
   }
   ctx.fillStyle = C.muted; ctx.font = F(500, 17);
-  ctx.fillText(lang === "pt" ? "Censo da janela de 2h, via CoinGecko API · * poucos tokens" : "Census of the 2h window, via CoinGecko API · * few tokens", 56, H - 104);
+  ctx.fillText(lang === "pt" ? "Censo de 1 hora de lançamentos (165–166 h atrás), via CoinGecko API · * poucos tokens" : "Census of 1 hour of launches (165–166 h ago), via CoinGecko API · * few tokens", 56, H - 104);
 }
 
 export function drawMovers(cv, b, lang) {
@@ -129,8 +130,40 @@ export function drawSectors(cv, b, lang) {
   ctx.fillText(lang === "pt" ? "Variação do valor de mercado em 24h · dourado = setores da Solana · só setores ≥ US$ 20 mi" : "24h market cap change · gold = Solana sectors · sectors ≥ $20M only", 56, H - 104);
 }
 
+export function drawLifecycle(cv, b, lang) {
+  const t = T[lang], ctx = cv.getContext("2d"), lc = b.lifecycle;
+  base(ctx, t.cardLifecycle, b, lang);
+  const lf = lifeLines(lc, lang);
+  if (!lf || !lc.curve?.length) { ctx.fillStyle = C.muted; ctx.font = F(500, 30); ctx.fillText(t.sectionError, 56, 300); return; }
+  ctx.fillStyle = "#f1f1f6"; ctx.font = F(700, 34);
+  let y = wrap(ctx, lf.half || t.lifeTitle, 56, 180, W - 112, 42);
+  // chart
+  const pts = lc.curve, x0 = 96, x1 = W - 70, y0 = y + 6, y1 = H - 150;
+  const X = (i) => x0 + (i * (x1 - x0)) / Math.max(1, pts.length - 1);
+  const Y = (v) => y0 + (1 - (v || 0) / 100) * (y1 - y0);
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  ctx.font = F(500, 15); ctx.fillStyle = C.muted; ctx.textAlign = "right";
+  for (const v of [0, 50, 100]) { ctx.beginPath(); ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); ctx.stroke(); ctx.fillText(v + "%", x0 - 10, Y(v) + 5); }
+  ctx.textAlign = "center";
+  const plot = (k, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(X(i), Y(p[k])) : ctx.moveTo(X(i), Y(p[k])))); ctx.stroke();
+    ctx.fillStyle = color; pts.forEach((p, i) => { ctx.beginPath(); ctx.arc(X(i), Y(p[k]), 5, 0, Math.PI * 2); ctx.fill(); });
+  };
+  plot("alivePct", C.gold); plot("tradedPct", C.silver);
+  pts.forEach((p, i) => {
+    ctx.fillStyle = "#e9e9f0"; ctx.font = F(700, 17); ctx.fillText(`${num(p.tradedPct, lang, p.tradedPct < 10 ? 1 : 0)}%`, X(i), Y(p.tradedPct) - 14);
+    ctx.fillStyle = C.silver; ctx.font = F(600, 17); ctx.fillText(t.ageLbl(p.age), X(i), y1 + 28);
+  });
+  ctx.textAlign = "left"; ctx.font = F(500, 17);
+  ctx.fillStyle = C.silver; ctx.fillText("■ " + t.lifeTraded, 56, H - 104);
+  const lw = ctx.measureText("■ " + t.lifeTraded).width;
+  ctx.fillStyle = C.gold2; ctx.fillText("■ " + t.lifeAlive, 56 + lw + 28, H - 104);
+}
+
 export const CARDS = [
   { key: "survival", draw: drawSurvival },
+  { key: "lifecycle", draw: drawLifecycle },
   { key: "movers", draw: drawMovers },
   { key: "sectors", draw: drawSectors },
 ];

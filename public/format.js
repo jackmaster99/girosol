@@ -35,8 +35,22 @@ export function fmtReason(r, lang) {
   if (typeof r.sol === "number") o.sol = (r.sol > 0 ? "+" : "") + num(r.sol, lang, 1);
   if (typeof r.price === "number") o.priceFmt = usd(r.price, lang);
   if (typeof r.reserve === "number") o.reserveFmt = usd(r.reserve, lang, { compact: true });
+  if (typeof r.avg === "number") o.avgFmt = usd(r.avg, lang, { compact: true });
+  if (typeof r.level === "number") o.levelFmt = usd(r.level, lang);
+  if (typeof r.ch === "number") o.chFmt = pct(r.ch, lang);
   o.raw = r;
   return o;
 }
 
 export const SECTOR_MIN_MCAP = 20e6; // below this a category is too small to rank in posts and cards
+
+/** "3 dias", "5 h", "12 min" for a span in seconds. */
+export function spanLabel(sec, lang) {
+  const pt = lang === "pt";
+  if (sec >= 2 * 86400) return `${Math.round(sec / 86400)} ${pt ? "dias" : "days"}`;
+  if (sec >= 2 * 3600) return `${Math.round(sec / 3600)} h`;
+  if (sec >= 120) return `${Math.round(sec / 60)} min`;
+  return `${Math.max(1, Math.round(sec))} s`;
+}
+/** Locale percent without sign, e.g. 48,2% */
+export const pp = (v, lang, d = 1) => (v === null || v === undefined ? "—" : num(v, lang, d) + "%");

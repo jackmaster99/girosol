@@ -214,8 +214,10 @@ export function summarizeLifecycle(life, history = []) {
   }
   // Half-life: the first age at which fewer than half of the cohort still trades.
   const half = curve.find((p) => p.tradedPct !== null && p.tradedPct < 50);
+  const c1 = life.cohorts[1];
+  const lastHour = c1?.status === "done" ? { from: c1.from, to: c1.to, dexes: (c1.dexes || []).map((d) => ({ id: d.id, name: d.name, n: d.n, graduatedPct: d.graduatedPct, tradedPct: d.tradedPct })) } : null;
   return {
-    curve, days, launchTrend, dayTrend, series,
+    curve, days, launchTrend, dayTrend, series, lastHour,
     halfLifeHours: half ? half.age : null,
     complete: cohorts.length === AGES.length,
     rule: { reserveUsd: ALIVE_RESERVE_USD, volume24hUsd: ALIVE_VOLUME_USD },
