@@ -8,7 +8,7 @@ Every day thousands of tokens launch on Solana's launchpads. GiroSOL counts **al
 - **0 of 2,299** tokens launched on Pump.fun, Raydium LaunchLab, Meteora DBC and Bags in one hour ~7 days earlier still had real liquidity (≥ $10k and trading).
 - **Half of the tokens stop trading before they are 1 day old.** Share still trading: 92% at 6 hours → 27–39% at 1 day → 2.4% at 3 days → 0.5% at ~7 days.
 - Only ~2% of Pump.fun launches ever leave the bonding curve.
-- On the network, 46–82% of the latest transactions that call the Pump.fun program **fail** (bots competing for the same trade), read straight from Solana RPC.
+- On the network, 29–82% of the latest transactions that call the Pump.fun program **fail** (it swings minute to minute), read straight from Solana RPC.
 
 ![Survival and lifecycle, PT](docs/screenshots/01-survival-lifecycle-pt.png)
 
