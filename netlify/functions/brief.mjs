@@ -13,9 +13,9 @@ export default async (req) => {
       const b = await getDay(date);
       return b ? json(b, 200, 86400) : json({ error: "not found" }, 404);
     }
-    const { brief, cache } = await getOrRefreshToday();
+    const { brief, cache, timing } = await getOrRefreshToday();
     return new Response(JSON.stringify(brief), {
-      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60, s-maxage=300", "x-girosol-cache": cache },
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60, s-maxage=300", "x-girosol-cache": cache, ...(timing ? { "server-timing": Object.entries(timing).map(([k, v]) => `${k};dur=${v}`).join(", ") } : {}) },
     });
   } catch (e) {
     return json({ error: "brief unavailable", detail: String(e.message || e).slice(0, 200) }, 503, 30);

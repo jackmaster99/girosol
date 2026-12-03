@@ -5,9 +5,9 @@
   "description": "GiroSOL: the daily Solana market brief in Portuguese and English, with a 7-day launchpad survival rate. Data by CoinGecko API.",
   "type": "module",
   "scripts": {
-    "dev": "netlify dev",
+    "dev": "npx netlify-cli dev",
     "brief": "node scripts/brief-cli.mjs",
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {

@@ -1,9 +1,9 @@
 // Builds the single X post (no thread) in PT or EN from the brief.
 import { T } from "./i18n.js";
-import { usd, pct, num, fmtReason } from "./format.js";
+import { usd, pct, num, fmtReason, SECTOR_MIN_MCAP } from "./format.js";
 
 export function sectorExtremes(b) {
-  const s = (b.sectors || []).filter((x) => typeof x.ch24 === "number");
+  const s = (b.sectors || []).filter((x) => typeof x.ch24 === "number" && x.mcap >= SECTOR_MIN_MCAP);
   if (!s.length) return {};
   const sorted = [...s].sort((a, z) => z.ch24 - a.ch24);
   return { best: sorted[0], worst: sorted[sorted.length - 1] };
@@ -27,9 +27,10 @@ export function postText(b, lang) {
     const traded = s.dexes.reduce((a, x) => a + (x.traded || 0), 0);
     const tp = Math.round((traded / s.n) * 100);
     lines.push("");
+    const N = num(s.n, lang);
     lines.push(L
-      ? `🪦 Sobrevivência de 7 dias: só ${s.alive} de ${s.n} tokens lançados há uma semana na Solana ainda têm liquidez real (≥ US$ 10 mil). Apenas ${tp}% sequer negociaram nas últimas 24h.`
-      : `🪦 7-day survival: only ${s.alive} of ${s.n} tokens launched on Solana a week ago still have real liquidity (≥ $10k). Just ${tp}% traded at all in the last 24h.`);
+      ? `🪦 Sobrevivência de 7 dias: ${s.alive === 0 ? `nenhum dos ${N}` : `só ${s.alive} dos ${N}`} tokens lançados na Solana numa janela de 2 horas, há uma semana, ${s.alive > 1 ? "têm" : "tem"} liquidez real hoje (≥ US$ 10 mil). Só ${tp}% negociaram nas últimas 24h.`
+      : `🪦 7-day survival: ${s.alive === 0 ? `none of the ${N}` : `only ${s.alive} of the ${N}`} tokens launched on Solana in one 2-hour window a week ago ${s.alive > 1 ? "have" : "has"} real liquidity today (≥ $10k). Just ${tp}% traded in the last 24h.`);
   }
   const g = b.movers?.gainers?.[0], l = b.movers?.losers?.[0], h = b.volume?.heating?.[0];
   if (g || l || h) lines.push("");
@@ -42,5 +43,22 @@ export function postText(b, lang) {
   lines.push(L ? "Resumo completo, grátis: girosol.netlify.app" : "Full brief, free: girosol.netlify.app");
   lines.push("Data by CoinGecko API · by @jackmaster273");
   lines.push(L ? "Não é recomendação de investimento." : "Not financial advice.");
+  return lines.join("\n");
+}
+
+/** Short variant that fits X's 280-character limit (no Premium needed). */
+export function shortPostText(b, lang) {
+  const L = lang === "pt";
+  const s = b.survival;
+  const lines = [];
+  if (s?.n) {
+    const N = num(s.n, lang);
+    lines.push(L
+      ? `🪦 Dos ${N} tokens lançados na Solana numa janela de 2h há 7 dias, ${s.alive === 0 ? "nenhum" : "só " + s.alive} ${s.alive > 1 ? "têm" : "tem"} liquidez real hoje.`
+      : `🪦 Of ${N} tokens launched on Solana in one 2h window 7 days ago, ${s.alive === 0 ? "none" : "only " + s.alive} ${s.alive > 1 ? "have" : "has"} real liquidity today.`);
+  }
+  if (b.sol) lines.push(`SOL ${usd(b.sol.price, lang)} (${pct(b.sol.ch24, lang)})`);
+  lines.push(L ? "Giro diário grátis: girosol.netlify.app" : "Free daily brief: girosol.netlify.app");
+  lines.push("Data by CoinGecko API · @jackmaster273");
   return lines.join("\n");
 }

@@ -1,6 +1,6 @@
 import { T } from "./i18n.js";
-import { esc, usd, pct, num, cls, dateLabel, timeBR, linkFor, fmtReason } from "./format.js";
-import { postText } from "./post.js";
+import { esc, usd, pct, num, cls, dateLabel, timeBR, linkFor, fmtReason, SECTOR_MIN_MCAP } from "./format.js";
+import { postText, shortPostText } from "./post.js";
 import { CARDS, CARD_W, CARD_H } from "./cards.js";
 
 const $ = (s) => document.querySelector(s);
@@ -8,6 +8,7 @@ const params = new URLSearchParams(location.search);
 let lang = params.get("lang") || localStorage.getItem("girosol-lang") || "pt";
 if (!T[lang]) lang = "pt";
 let shareLang = lang;
+let shareLen = "long";
 let brief = null, days = [], prev = null;
 
 const ATTR = `<p class="attr-line"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a></p>`;
@@ -37,24 +38,31 @@ const failed = (name) => brief.errors?.[name] ? `<p class="meta">${T[lang].secti
 function renderSurvival() {
   const t = T[lang], s = brief.survival, el = $("#survival");
   if (!s?.n) { el.innerHTML = `<h2>${t.survTitle}</h2><p class="meta">${t.sectionError}</p>`; return; }
-  const traded = s.dexes.reduce((a, d) => a + (d.traded || 0), 0);
+  const traded = s.traded ?? s.dexes.reduce((a, d) => a + (d.traded || 0), 0);
+  const tradedPct = Math.round((traded / s.n) * 100);
   const fmt = (iso) => iso.slice(0, 16).replace("T", " ");
+  const pctStr = String(s.alivePct).replace(".", lang === "pt" ? "," : ".");
   const rows = s.dexes.map((d) => `
-    <div class="bar-row"><span>${esc(d.name)} <span class="meta">n=${d.n}${d.smallSample ? ` · ${t.small}` : ""}</span></span>
+    <div class="bar-row"><span>${esc(d.name)} <span class="meta">n=${num(d.n, lang)}${d.smallSample ? ` · ${t.small}` : ""}</span></span>
       <div><div class="bar silver" title="${t.traded}"><i style="width:${d.n ? (d.traded / d.n) * 100 : 0}%"></i></div>
       <div class="bar" style="margin-top:5px" title="${t.graduated}"><i style="width:${d.graduatedPct || 0}%"></i></div></div>
-      <span class="meta">${Math.round(d.n ? (d.traded / d.n) * 100 : 0)}% · ${Math.round(d.graduatedPct || 0)}%<br><b class="${d.alive ? "up" : "down"}">${d.alive}/${d.n} ${lang === "pt" ? "vivos" : "alive"}</b></span></div>`).join("");
+      <span class="meta">${Math.round(d.n ? (d.traded / d.n) * 100 : 0)}% · ${Math.round(d.graduatedPct || 0)}%<br><b class="${d.alive ? "up" : "down"}">${d.alive}/${num(d.n, lang)} ${lang === "pt" ? "vivos" : "alive"}</b></span></div>`).join("");
   const best = s.dexes.map((d) => d.best).filter(Boolean).sort((a, z) => z.reserve - a.reserve)[0];
+  const tokUrl = (a) => `https://www.geckoterminal.com/solana/tokens/${encodeURIComponent(a)}`;
+  const survivors = (s.survivors || []).length
+    ? `<h3 style="margin:14px 0 6px;font-size:15px;color:var(--gold2)">${t.survivors}</h3><ul class="list">${s.survivors.map((x) => `<li><div class="row"><span class="sym"><a href="${tokUrl(x.token)}" target="_blank" rel="noopener">$${esc(x.symbol)}</a> <span class="meta">${esc(x.dex)}</span></span><span class="meta">${t.liq} ${usd(x.reserve, lang, { compact: true })} · ${t.vol24} ${usd(x.vol24, lang, { compact: true })}</span></div></li>`).join("")}</ul>`
+    : "";
   el.innerHTML = `<p class="kicker">${lang === "pt" ? "O número do dia" : "Number of the day"}</p>
     <h2>${t.survTitle}</h2><p class="sub">${t.survSub}</p>
-    <div class="bignum">${t.survBig(s.alive, s.n)}</div>
-    <p>${t.survLine(String(s.alivePct).replace(".", lang === "pt" ? "," : "."))} ${lang === "pt" ? `Só ${Math.round((traded / s.n) * 100)}% tiveram qualquer negociação nas últimas 24h.` : `Only ${Math.round((traded / s.n) * 100)}% had any trade in the last 24h.`}</p>
+    <div class="bignum">${t.survBig(s.alive, num(s.n, lang))}</div>
+    <p>${t.survLine(s.alive, num(s.n, lang), pctStr)} ${t.tradedLine(tradedPct)}</p>
+    ${s.complete === false ? `<p class="meta">⚠ ${t.incompleteNote}</p>` : ""}
     <div class="legend"><span class="s">${t.traded}</span><span>${t.graduated}</span></div>
-    <div class="bars">${rows}</div>
-    ${best ? `<p class="meta">${t.best}: $${esc(best.symbol)} · ${t.liq} ${usd(best.reserve, lang, { compact: true })} · ${t.vol24} ${usd(best.vol24, lang, { compact: true })}</p>` : ""}
+    <div class="bars">${rows}</div>${survivors}
+    ${best && !(s.survivors || []).length ? `<p class="meta">${t.best}: $${esc(best.symbol)} · ${t.liq} ${usd(best.reserve, lang, { compact: true })} · ${t.vol24} ${usd(best.vol24, lang, { compact: true })}</p>` : ""}
     <details class="method"><summary>${t.method}</summary>${t.methodBody({
-      from: fmt(s.cohort.from), to: fmt(s.cohort.to), n: s.n, reserve: num(s.rule.reserveUsd, lang), vol: num(s.rule.volume24hUsd, lang),
-      dexes: s.dexes.map((d) => `${d.name} (${d.n})`).join(", "),
+      from: fmt(s.cohort.from), to: fmt(s.cohort.to), n: num(s.n, lang), reserve: num(s.rule.reserveUsd, lang), vol: num(s.rule.volume24hUsd, lang),
+      dexes: s.dexes.map((d) => `${d.name} (${num(d.n, lang)})`).join(", "),
     }).map((p) => `<p>${esc(p)}</p>`).join("")}<p class="meta">${lang === "pt" ? "Calculado em" : "Computed at"} ${timeBR(s.computedAt, lang)} (BRT)</p></details>${ATTR}`;
 }
 
@@ -85,7 +93,7 @@ function renderSectors() {
     const w = (Math.abs(s.ch24) / max) * 50;
     const p = prevMap.get(s.id);
     const dd = p?.mcap ? ((s.mcap - p.mcap) / p.mcap) * 100 : null;
-    return `<div class="sector"><div><div class="lbl"><span>${esc(s.name)} <span class="chip ${s.scope === "solana" ? "sol" : ""}">${s.scope === "solana" ? "Solana" : "global"}</span></span><span class="meta">${usd(s.mcap, lang, { compact: true })}${dd !== null ? ` · ${prev.date.slice(5)}: ${pct(dd, lang)}` : ""}</span></div>
+    return `<div class="sector"><div><div class="lbl"><span>${esc(s.name)} <span class="chip ${s.scope === "solana" ? "sol" : ""}">${s.scope === "solana" ? "Solana" : "global"}</span>${s.mcap < SECTOR_MIN_MCAP ? ` <span class="chip" title="&lt; $20M">${t.micro}</span>` : ""}</span><span class="meta">${usd(s.mcap, lang, { compact: true })}${dd !== null ? ` · ${prev.date.slice(5)}: ${pct(dd, lang)}` : ""}</span></div>
       <div class="dbar"><i style="left:${s.ch24 >= 0 ? 50 : 50 - w}%;width:${Math.max(0.6, w)}%;background:${s.ch24 >= 0 ? "var(--up)" : "var(--down)"}"></i></div></div>
       <span class="pct ${cls(s.ch24)}" style="text-align:right">${pct(s.ch24, lang)}</span></div>`;
   }).join("") + `<p class="tiny">${prev ? t.secPrev(dateLabel(prev.date, lang)) : t.secPrevNone}</p>${ATTR}`;
@@ -105,15 +113,17 @@ function renderLists() {
 
 function renderShare() {
   const t = T[shareLang], el = $("#share");
-  const text = postText(brief, shareLang);
+  const text = shareLen === "short" ? shortPostText(brief, shareLang) : postText(brief, shareLang);
   el.innerHTML = `<h2>${T[lang].shareTitle}</h2><p class="sub">${T[lang].shareSub}</p>
     <div class="tabs"><button type="button" data-sl="pt" class="${shareLang === "pt" ? "on" : ""}">Post PT</button><button type="button" data-sl="en" class="${shareLang === "en" ? "on" : ""}">Post EN</button></div>
+    <div class="tabs"><button type="button" data-sn="long" class="${shareLen === "long" ? "on" : ""}">${T[lang].lenLong}</button><button type="button" data-sn="short" class="${shareLen === "short" ? "on" : ""}">${T[lang].lenShort}</button></div>
     <textarea id="postText" readonly>${esc(text)}</textarea>
     <div class="row"><span class="meta">${t.chars([...text].length)}</span><button type="button" class="btn" id="copyBtn">${t.copy}</button></div>
     <div class="cards">${CARDS.map((c) => `<figure><canvas width="${CARD_W}" height="${CARD_H}" data-card="${c.key}"></canvas>
       <figcaption><span>${t["card" + c.key[0].toUpperCase() + c.key.slice(1)]}</span><button type="button" class="btn ghost" data-dl="${c.key}">${t.download}</button></figcaption></figure>`).join("")}</div>${ATTR}`;
   CARDS.forEach((c) => c.draw(el.querySelector(`canvas[data-card="${c.key}"]`), brief, shareLang));
   el.querySelectorAll("[data-sl]").forEach((b) => b.onclick = () => { shareLang = b.dataset.sl; renderShare(); });
+  el.querySelectorAll("[data-sn]").forEach((b) => b.onclick = () => { shareLen = b.dataset.sn; renderShare(); });
   $("#copyBtn").onclick = async () => {
     try { await navigator.clipboard.writeText(text); } catch { $("#postText").select(); document.execCommand("copy"); }
     $("#copyBtn").textContent = t.copied; setTimeout(() => ($("#copyBtn").textContent = t.copy), 1600);

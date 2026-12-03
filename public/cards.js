@@ -1,7 +1,7 @@
 // 1200×675 share cards drawn on <canvas>: dark background, gold and silver accents.
 // Card text is always in the same language as the post it goes with.
 import { T } from "./i18n.js";
-import { usd, pct, dateLabel } from "./format.js";
+import { usd, pct, num, dateLabel, SECTOR_MIN_MCAP } from "./format.js";
 import { sectorExtremes } from "./post.js";
 
 const W = 1200, H = 675;
@@ -60,9 +60,9 @@ export function drawSurvival(cv, b, lang) {
   if (!s?.n) { ctx.fillStyle = C.muted; ctx.font = F(500, 30); ctx.fillText(t.sectionError, 56, 300); return; }
   ctx.fillStyle = C.gold; ctx.font = F(800, 120); ctx.fillText(String(s.alive), 56, 268);
   const aw = ctx.measureText(String(s.alive)).width;
-  ctx.fillStyle = C.silver; ctx.font = F(600, 44); ctx.fillText(lang === "pt" ? `de ${s.n}` : `of ${s.n}`, 56 + aw + 18, 268);
+  ctx.fillStyle = C.silver; ctx.font = F(600, 44); ctx.fillText(lang === "pt" ? `de ${num(s.n, lang)}` : `of ${num(s.n, lang)}`, 56 + aw + 18, 268);
   ctx.fillStyle = "#e9e9f0"; ctx.font = F(500, 26);
-  wrap(ctx, lang === "pt" ? "tokens lançados há 7 dias na Solana ainda têm liquidez real (≥ US$ 10 mil e negociação em 24h)" : "tokens launched on Solana 7 days ago still have real liquidity (≥ $10k and trading in 24h)", 56, 318, 520, 36);
+  wrap(ctx, lang === "pt" ? "tokens lançados numa janela de 2h, 7 dias atrás, ainda têm liquidez real (≥ US$ 10 mil e negociação em 24h)" : "tokens launched in one 2h window 7 days ago still have real liquidity (≥ $10k and trading in 24h)", 56, 318, 520, 36);
   // per-launchpad bars on the right
   const x0 = 640, bw = 360; let y = 190;
   ctx.font = F(500, 18); ctx.fillStyle = C.muted;
@@ -71,7 +71,7 @@ export function drawSurvival(cv, b, lang) {
   for (const d of s.dexes.slice(0, 5)) {
     ctx.fillStyle = C.silver; ctx.font = F(600, 22); ctx.fillText(d.name, x0, y + 4);
     ctx.fillStyle = C.muted; ctx.font = F(500, 18); ctx.textAlign = "right";
-    ctx.fillText(`n=${d.n}${d.smallSample ? "*" : ""}`, x0 + 500, y + 4); ctx.textAlign = "left";
+    ctx.fillText(`n=${num(d.n, lang)}${d.smallSample ? "*" : ""}`, x0 + 500, y + 4); ctx.textAlign = "left";
     bar(ctx, x0, y + 14, bw, 10, d.n ? d.traded / d.n : 0, C.silver);
     bar(ctx, x0, y + 30, bw, 10, (d.graduatedPct || 0) / 100, C.gold);
     ctx.fillStyle = C.muted; ctx.font = F(500, 16);
@@ -80,7 +80,7 @@ export function drawSurvival(cv, b, lang) {
     y += 76;
   }
   ctx.fillStyle = C.muted; ctx.font = F(500, 17);
-  ctx.fillText(lang === "pt" ? "Amostra diária da CoinGecko API · * amostra pequena" : "Daily sample from CoinGecko API · * small sample", 56, H - 104);
+  ctx.fillText(lang === "pt" ? "Censo da janela de 2h, via CoinGecko API · * poucos tokens" : "Census of the 2h window, via CoinGecko API · * few tokens", 56, H - 104);
 }
 
 export function drawMovers(cv, b, lang) {
@@ -109,7 +109,7 @@ export function drawMovers(cv, b, lang) {
 export function drawSectors(cv, b, lang) {
   const t = T[lang], ctx = cv.getContext("2d");
   base(ctx, t.cardSectors, b, lang);
-  const all = (b.sectors || []).filter((s) => typeof s.ch24 === "number").sort((a, z) => z.ch24 - a.ch24);
+  const all = (b.sectors || []).filter((s) => typeof s.ch24 === "number" && s.mcap >= SECTOR_MIN_MCAP).sort((a, z) => z.ch24 - a.ch24);
   const list = all.length > 8 ? [...all.slice(0, 4), ...all.slice(-4)] : all;
   const max = Math.max(5, ...list.map((s) => Math.abs(s.ch24)));
   const cx = 700, half = 380; let y = 178;
@@ -126,7 +126,7 @@ export function drawSectors(cv, b, lang) {
     y += 46;
   }
   ctx.fillStyle = C.muted; ctx.font = F(500, 17);
-  ctx.fillText(lang === "pt" ? "Variação do valor de mercado em 24h · dourado = setores da Solana" : "24h market cap change · gold = Solana sectors", 56, H - 104);
+  ctx.fillText(lang === "pt" ? "Variação do valor de mercado em 24h · dourado = setores da Solana · só setores ≥ US$ 20 mi" : "24h market cap change · gold = Solana sectors · sectors ≥ $20M only", 56, H - 104);
 }
 
 export const CARDS = [
